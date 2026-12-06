@@ -1,0 +1,11 @@
+@import 'pretendard/dist/web/static/pretendard.css';
+@import 'tailwindcss';
+@import './ui/primitives/index.css';
+
+@source './**/*.{ts,tsx}';
+
+body {
+  font-family: Pretendard, Arial, sans-serif;
+  background: var(--color-bg-base);
+  color: var(--color-text-primary);
+}

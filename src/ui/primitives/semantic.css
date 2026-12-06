@@ -1,0 +1,354 @@
+/**
+ * Semantic Color Token 레이어
+ * - primitives/colors.css의 팔레트를
+ *   역할(role) 기준으로 재매핑한 별칭 계층.
+ * - 컴포넌트는 --color-gray-900 같은 팔레트 이름이 아니라 여기 정의된
+ *   --color-text-*, --color-bg-*, --color-border-* 를 참조해야 다크테마가
+ *   컴포넌트 수정 없이 값 재매핑만으로 동작함.
+ * - 다크테마는 [data-theme="dark"]가 루트(html/body)에 설정되었을 때 적용.
+ * - 다크 매핑은 새 색상을 추가하지 않고 기존 팔레트 스텝만 재사용한다.
+ * - 대부분의 토큰은 :root(라이트)와 [data-theme="dark"] 양쪽에 같은 이름으로
+ *   선언되어 값만 재매핑된다. "On solid" 섹션처럼 라이트/다크 관계없이 항상
+ *   같은 값이어야 하는 토큰은 :root에만 선언하고 dark 블록에 대응 항목을
+ *   두지 않는다 — 그 자체가 "테마 무관 고정값"이라는 표시다.
+ *
+ * 강조 색상은 primary 팔레트를 사용한다. 프로젝트별 색을 바꾸려면
+ * colors.css의 --color-primary-* 값을 변경하면 된다.
+ * - **highlight 제거.** 별도의 보조 강조색을 지정하지 않아
+ *   --color-*-highlight 5개와 그것을 쓰던 secondary variant를 함께 없앴다.
+ *   보조 강조가 필요하면 outline/ghost 같은 형태 변화로 표현한다.
+ * - **info 제거.** 상태색은 error/warning/success 셋이다. 정보성 알림은
+ *   상태가 아니라 기본 표면(bg-surface + text-secondary)으로 표현한다.
+ */
+:root {
+  /* Background */
+  --color-bg-base: var(--color-white);
+  --color-bg-subtle: var(--color-gray-50);
+  --color-bg-surface: var(--color-white);
+  --color-bg-muted: var(--color-gray-100);
+  --color-bg-inverse: var(--color-gray-900);
+
+  /* Text */
+  --color-text-primary: var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-700);
+  --color-text-tertiary: var(--color-gray-500);
+  --color-text-disabled: var(--color-gray-400);
+  --color-text-inverse: var(--color-gray-50);
+  /* 필드 레이블(Label·FormLabel) 글자색 — 앱이 자기 위계에 맞게 덮어쓸 수 있다 */
+  --color-text-label: var(--color-text-primary);
+
+  /* Border */
+  --color-border-default: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+  /*
+   * 체크박스·라디오처럼 작은 선택 컨트롤의 테두리. 테두리 말고는 모양을
+   * 알아볼 단서가 없어 비텍스트 대비 3:1(WCAG 1.4.11)을 넘겨야 한다 —
+   * 흰 바탕에서 300은 1.5, 400은 2.4라 모자라고 500은 4.6이다.
+   */
+  --color-border-control: var(--color-gray-500);
+
+  /*
+   * Accent — 기본 블루 팔레트. 600 위의 흰 글자와 700 텍스트가
+   * 밝은 배경에서 충분한 대비를 갖도록 매핑한다.
+   */
+  --color-bg-accent: var(--color-primary-600);
+  --color-bg-accent-hover: var(--color-primary-700);
+  --color-bg-accent-subtle: var(--color-primary-50);
+  --color-accent-muted: var(--color-primary-600);
+  --color-text-accent: var(--color-primary-700);
+  --color-border-accent: var(--color-primary-600);
+  --color-bg-header: var(--color-primary-700);
+
+  /* On solid (accent/status solid 배경 위에 올라가는 텍스트/아이콘) — 테마 무관 고정값. dark 블록에 대응 항목 없음 */
+  --color-text-on-solid: var(--color-white);
+  --color-text-on-solid-muted: color-mix(
+    in srgb,
+    var(--color-white) 60%,
+    transparent
+  );
+
+  /* Overlay (Dialog 등 모달의 배경 딤 처리) */
+  --color-bg-overlay: color-mix(in srgb, var(--color-black) 50%, transparent);
+
+  /*
+   * Tone — 의미가 없는 "구분용" 색
+   *
+   * status(success/warning/error)가 *의미*를 갖는 것과 달리, tone은 뱃지·태그·
+   * 카테고리처럼 **여러 갈래를 색으로 구분하기만** 하는 용도다. 기본 색상 팔레트의
+   * 16색이 컴포넌트로 들어오는 유일한 경로이기도 하다.
+   *
+   * 팔레트를 컴포넌트에 직접 박지 않고 여기를 거치는 이유: 이 레포에는 `dark:`
+   * 접두사를 쓰는 컴포넌트가 없고 테마 전환이 전부 이 레이어의 재매핑으로만
+   * 일어난다. 컴포넌트가 `--color-green-100`을 직접 참조하면 다크에서 밝은
+   * 연두 배경이 그대로 남는다.
+   *
+   * 스텝 배치는 16색 전부에서 대비를 확인해 정했다.
+   * - 라이트: 배경 100 / hover 200 / 텍스트 800 → 최소 6.37 (hover 5.59)
+   * - 다크:   배경 900 / hover 800 / 텍스트 100 → 최소 8.00 (hover 6.37)
+   * 밝은 계열(yellow·lime·cyan)까지 AA를 넘기려면 텍스트가 800 이상이어야 해서
+   * 700이 아니라 800으로 고정했다(700은 green이 4.50으로 여유가 없다).
+   */
+  --color-tone-red-bg: var(--color-red-100);
+  --color-tone-red-bg-hover: var(--color-red-200);
+  --color-tone-red-text: var(--color-red-800);
+  --color-tone-orange-bg: var(--color-orange-100);
+  --color-tone-orange-bg-hover: var(--color-orange-200);
+  --color-tone-orange-text: var(--color-orange-800);
+  --color-tone-yellow-bg: var(--color-yellow-100);
+  --color-tone-yellow-bg-hover: var(--color-yellow-200);
+  --color-tone-yellow-text: var(--color-yellow-800);
+  --color-tone-lime-bg: var(--color-lime-100);
+  --color-tone-lime-bg-hover: var(--color-lime-200);
+  --color-tone-lime-text: var(--color-lime-800);
+  --color-tone-green-bg: var(--color-green-100);
+  --color-tone-green-bg-hover: var(--color-green-200);
+  --color-tone-green-text: var(--color-green-800);
+  --color-tone-emerald-bg: var(--color-emerald-100);
+  --color-tone-emerald-bg-hover: var(--color-emerald-200);
+  --color-tone-emerald-text: var(--color-emerald-800);
+  --color-tone-teal-bg: var(--color-teal-100);
+  --color-tone-teal-bg-hover: var(--color-teal-200);
+  --color-tone-teal-text: var(--color-teal-800);
+  --color-tone-cyan-bg: var(--color-cyan-100);
+  --color-tone-cyan-bg-hover: var(--color-cyan-200);
+  --color-tone-cyan-text: var(--color-cyan-800);
+  --color-tone-sky-bg: var(--color-sky-100);
+  --color-tone-sky-bg-hover: var(--color-sky-200);
+  --color-tone-sky-text: var(--color-sky-800);
+  --color-tone-blue-bg: var(--color-blue-100);
+  --color-tone-blue-bg-hover: var(--color-blue-200);
+  --color-tone-blue-text: var(--color-blue-800);
+  --color-tone-indigo-bg: var(--color-indigo-100);
+  --color-tone-indigo-bg-hover: var(--color-indigo-200);
+  --color-tone-indigo-text: var(--color-indigo-800);
+  --color-tone-violet-bg: var(--color-violet-100);
+  --color-tone-violet-bg-hover: var(--color-violet-200);
+  --color-tone-violet-text: var(--color-violet-800);
+  --color-tone-purple-bg: var(--color-purple-100);
+  --color-tone-purple-bg-hover: var(--color-purple-200);
+  --color-tone-purple-text: var(--color-purple-800);
+  --color-tone-fuchsia-bg: var(--color-fuchsia-100);
+  --color-tone-fuchsia-bg-hover: var(--color-fuchsia-200);
+  --color-tone-fuchsia-text: var(--color-fuchsia-800);
+  --color-tone-pink-bg: var(--color-pink-100);
+  --color-tone-pink-bg-hover: var(--color-pink-200);
+  --color-tone-pink-text: var(--color-pink-800);
+  --color-tone-rose-bg: var(--color-rose-100);
+  --color-tone-rose-bg-hover: var(--color-rose-200);
+  --color-tone-rose-text: var(--color-rose-800);
+
+  /*
+   * Tone solid — 꽉 찬 면(스위치 켜짐 트랙 등) 위에 흰 요소가 올라가는 용도.
+   * accent-muted처럼 라이트·다크 모두 중간 스텝으로 고정한다 — bg(100↔900)·text(800↔100)는
+   * 테마마다 뒤집혀서, 다크에서 흰 손잡이가 text(100) 위에 올라가면 거의 보이지 않는다.
+   * 다크 블록에서 재정의하지 않는다(:root 값을 그대로 쓴다).
+   */
+  --color-tone-red-solid: var(--color-red-500);
+  --color-tone-orange-solid: var(--color-orange-500);
+  --color-tone-yellow-solid: var(--color-yellow-500);
+  --color-tone-lime-solid: var(--color-lime-500);
+  --color-tone-green-solid: var(--color-green-500);
+  --color-tone-emerald-solid: var(--color-emerald-500);
+  --color-tone-teal-solid: var(--color-teal-500);
+  --color-tone-cyan-solid: var(--color-cyan-500);
+  --color-tone-sky-solid: var(--color-sky-500);
+  --color-tone-blue-solid: var(--color-blue-500);
+  --color-tone-indigo-solid: var(--color-indigo-500);
+  --color-tone-violet-solid: var(--color-violet-500);
+  --color-tone-purple-solid: var(--color-purple-500);
+  --color-tone-fuchsia-solid: var(--color-fuchsia-500);
+  --color-tone-pink-solid: var(--color-pink-500);
+  --color-tone-rose-solid: var(--color-rose-500);
+
+  /*
+   * Status
+   * `text-{status}`는 흰 배경 위 아이콘·텍스트라 600을 쓰고,
+   * `text-{status}-strong`은 항상 같은 계열 `-subtle`(50) 배경 위에 올라가므로
+   * (Badge, DropdownMenu highlighted) 한 단계 더 진한 800을 쓴다. 700이면
+   * AA(5.2~6.1)에 머물지만 800은 세 계열 모두 AAA(7.2~8.0)로 올라간다 —
+   * 이름이 "strong"인 토큰이니 대비도 그만큼 확보하는 쪽이 맞다.
+   */
+  /* Status: success */
+  --color-bg-success: var(--color-success-600);
+  --color-bg-success-hover: var(--color-success-700);
+  --color-bg-success-subtle: var(--color-success-50);
+  --color-text-success: var(--color-success-600);
+  --color-text-success-strong: var(--color-success-800);
+  --color-border-success: var(--color-success-500);
+
+  /* Status: warning */
+  --color-bg-warning: var(--color-warning-600);
+  --color-bg-warning-hover: var(--color-warning-700);
+  --color-bg-warning-subtle: var(--color-warning-50);
+  --color-text-warning: var(--color-warning-600);
+  --color-text-warning-strong: var(--color-warning-800);
+  --color-border-warning: var(--color-warning-500);
+
+  /* Status: error */
+  --color-bg-error: var(--color-error-600);
+  --color-bg-error-hover: var(--color-error-700);
+  --color-bg-error-subtle: var(--color-error-50);
+  --color-text-error: var(--color-error-600);
+  --color-text-error-strong: var(--color-error-800);
+  --color-border-error: var(--color-error-500);
+}
+
+[data-theme='dark'] {
+  /*
+   * 배경 스텝 간 차이를 크게 벌려서 "카드가 페이지보다 뜬" 느낌을 준다.
+   * gray-900/950처럼 인접한 스텝만 쓰면 눈에는 거의 같은 검정으로 보여
+   * 전체가 밋밋하게 까매 보이는 문제가 생김 (Weber-Fechner: 어두운 영역일수록
+   * 절대값 차이가 작으면 구분이 잘 안 됨).
+   */
+  /* Background */
+  --color-bg-base: var(--color-gray-950);
+  --color-bg-subtle: var(--color-gray-900);
+  --color-bg-surface: var(--color-gray-800);
+  --color-bg-muted: var(--color-gray-700);
+  --color-bg-inverse: var(--color-gray-50);
+
+  /*
+   * Text: primary/secondary/tertiary 세 단계가 뚜렷이 구분되도록 스텝 간격을 넓힘.
+   *
+   * tertiary는 라이트와 달리 400을 쓴다. 이 토큰이 실제로 올라가는 배경은
+   * 페이지(bg-base = gray-950)가 아니라 대부분 카드 표면(bg-surface =
+   * gray-800)이고 — Card 설명, Table 캡션, Form 설명, Tabs 비활성, Calendar
+   * 요일 헤더가 모두 그렇다 — 거기서 gray-500은 대비 3.11로 본문 크기 텍스트의
+   * AA 기준(4.5)에 못 미친다. 400은 5.89로 통과한다. secondary(300, 9.84)와
+   * 간격이 좁아지지만, 읽히지 않는 위계보다는 낫다.
+   */
+  --color-text-primary: var(--color-gray-50);
+  --color-text-secondary: var(--color-gray-300);
+  --color-text-tertiary: var(--color-gray-400);
+  --color-text-disabled: var(--color-gray-600);
+  --color-text-inverse: var(--color-gray-900);
+  --color-text-label: var(--color-text-primary);
+
+  /* Border: surface(800)/muted(700) 배경과 겹치지 않도록 더 밝은 스텝 사용 */
+  --color-border-default: var(--color-gray-700);
+  --color-border-strong: var(--color-gray-600);
+  /* surface(800) 위에서 3.1 */
+  --color-border-control: var(--color-gray-500);
+
+  /*
+   * Accent — 다크 테마에서는 밝은 글자와 포커스 링을 사용한다.
+   */
+  --color-bg-accent: var(--color-primary-600);
+  --color-bg-accent-hover: var(--color-primary-700);
+  --color-bg-accent-subtle: var(--color-primary-900);
+  --color-accent-muted: var(--color-primary-600);
+  --color-text-accent: var(--color-primary-300);
+  --color-border-accent: var(--color-primary-400);
+  --color-bg-header: var(--color-primary-800);
+
+  /* Overlay: 배경 자체가 이미 어두우므로 라이트보다 더 진하게 눌러야 표면(surface)과 분리된다 */
+  --color-bg-overlay: color-mix(in srgb, var(--color-black) 65%, transparent);
+
+  /* Tone — 라이트의 100/200/800을 900/800/100으로 뒤집는다. 근거는 :root 참고. solid(500)는 뒤집지 않는다. */
+  --color-tone-red-bg: var(--color-red-900);
+  --color-tone-red-bg-hover: var(--color-red-800);
+  --color-tone-red-text: var(--color-red-100);
+  --color-tone-orange-bg: var(--color-orange-900);
+  --color-tone-orange-bg-hover: var(--color-orange-800);
+  --color-tone-orange-text: var(--color-orange-100);
+  --color-tone-yellow-bg: var(--color-yellow-900);
+  --color-tone-yellow-bg-hover: var(--color-yellow-800);
+  --color-tone-yellow-text: var(--color-yellow-100);
+  --color-tone-lime-bg: var(--color-lime-900);
+  --color-tone-lime-bg-hover: var(--color-lime-800);
+  --color-tone-lime-text: var(--color-lime-100);
+  --color-tone-green-bg: var(--color-green-900);
+  --color-tone-green-bg-hover: var(--color-green-800);
+  --color-tone-green-text: var(--color-green-100);
+  --color-tone-emerald-bg: var(--color-emerald-900);
+  --color-tone-emerald-bg-hover: var(--color-emerald-800);
+  --color-tone-emerald-text: var(--color-emerald-100);
+  --color-tone-teal-bg: var(--color-teal-900);
+  --color-tone-teal-bg-hover: var(--color-teal-800);
+  --color-tone-teal-text: var(--color-teal-100);
+  --color-tone-cyan-bg: var(--color-cyan-900);
+  --color-tone-cyan-bg-hover: var(--color-cyan-800);
+  --color-tone-cyan-text: var(--color-cyan-100);
+  --color-tone-sky-bg: var(--color-sky-900);
+  --color-tone-sky-bg-hover: var(--color-sky-800);
+  --color-tone-sky-text: var(--color-sky-100);
+  --color-tone-blue-bg: var(--color-blue-900);
+  --color-tone-blue-bg-hover: var(--color-blue-800);
+  --color-tone-blue-text: var(--color-blue-100);
+  --color-tone-indigo-bg: var(--color-indigo-900);
+  --color-tone-indigo-bg-hover: var(--color-indigo-800);
+  --color-tone-indigo-text: var(--color-indigo-100);
+  --color-tone-violet-bg: var(--color-violet-900);
+  --color-tone-violet-bg-hover: var(--color-violet-800);
+  --color-tone-violet-text: var(--color-violet-100);
+  --color-tone-purple-bg: var(--color-purple-900);
+  --color-tone-purple-bg-hover: var(--color-purple-800);
+  --color-tone-purple-text: var(--color-purple-100);
+  --color-tone-fuchsia-bg: var(--color-fuchsia-900);
+  --color-tone-fuchsia-bg-hover: var(--color-fuchsia-800);
+  --color-tone-fuchsia-text: var(--color-fuchsia-100);
+  --color-tone-pink-bg: var(--color-pink-900);
+  --color-tone-pink-bg-hover: var(--color-pink-800);
+  --color-tone-pink-text: var(--color-pink-100);
+  --color-tone-rose-bg: var(--color-rose-900);
+  --color-tone-rose-bg-hover: var(--color-rose-800);
+  --color-tone-rose-text: var(--color-rose-100);
+
+  /*
+   * Status subtle 배경: 라이트에서 쓰던 step-900(거의 검정에 가까운 톤)을
+   * 그대로 가져오면 dark 배경과 구분이 안 돼 "그냥 검다"는 인상을 줌.
+   * step-700로 올려 실제로 색이 있는 카드/배지처럼 보이도록 함.
+   */
+  /* Status: success */
+  --color-bg-success: var(--color-success-500);
+  --color-bg-success-hover: var(--color-success-600);
+  --color-bg-success-subtle: var(--color-success-700);
+  --color-text-success: var(--color-success-500);
+  --color-text-success-strong: var(--color-success-100);
+  --color-border-success: var(--color-success-700);
+
+  /* Status: warning */
+  --color-bg-warning: var(--color-warning-500);
+  --color-bg-warning-hover: var(--color-warning-600);
+  --color-bg-warning-subtle: var(--color-warning-700);
+  --color-text-warning: var(--color-warning-500);
+  --color-text-warning-strong: var(--color-warning-100);
+  --color-border-warning: var(--color-warning-700);
+
+  /* Status: error */
+  --color-bg-error: var(--color-error-500);
+  --color-bg-error-hover: var(--color-error-600);
+  --color-bg-error-subtle: var(--color-error-700);
+  --color-text-error: var(--color-error-500);
+  --color-text-error-strong: var(--color-error-100);
+  --color-border-error: var(--color-error-700);
+}
+
+/*
+ * 테마 전환 애니메이션 (B안: 토글 순간에만 transition 활성화)
+ * ThemeProvider.applyTheme 가 토글 시 html 루트에 .theme-transitioning
+ * 클래스를 220ms 동안만 붙인다. 평상시에는 transition이 없으므로
+ * hover/focus 등 다른 상태 변화 성능에는 영향이 없다.
+ * shadow / gradient / transform 은 의도적으로 제외 — 눈에 띄는 색 축만
+ * 부드럽게 바꾼다.
+ */
+.theme-transitioning,
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    fill 180ms ease,
+    stroke 180ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transitioning,
+  .theme-transitioning *,
+  .theme-transitioning *::before,
+  .theme-transitioning *::after {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,30 @@
+/**
+ * 공용 애니메이션
+ *
+ * shimmer: 불러오는 중인 자리(Skeleton) 위로 옅은 빛이 왼쪽→오른쪽으로 지나간다.
+ * `animate-pulse`(투명도만 깜빡임)는 회색 칸이 카드 배경과 비슷하면 멈춰 있는 빈 칸처럼
+ * 보여, 「받는 중」임이 드러나게 움직임을 준다. `animate-shimmer` 유틸리티로 쓴다.
+ *
+ * --skeleton-shine: 지나가는 빛의 색. 바탕(border-default)보다 밝게 — 다크에서는
+ * 흰색을 아주 옅게 해 눈부시지 않게 한다.
+ */
+@theme {
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+:root {
+  --skeleton-shine: rgb(255 255 255 / 0.65);
+}
+
+[data-theme='dark'] {
+  --skeleton-shine: rgb(255 255 255 / 0.07);
+}

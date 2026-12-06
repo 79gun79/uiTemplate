@@ -1,0 +1,47 @@
+/**
+ * Typography Semantic Scale
+ * - Core: 고정 픽셀 스케일(--font-size-12~32). 시맨틱 레이어가 참조하는 원시값.
+ * - Semantic: 용도 기반 별칭(--text-heading-xl 등). 컴포넌트는 Semantic만 참조.
+ * - Tailwind 기본 --text-xs~5xl(rem 기반)과는 별도 체계이며, 이름이 겹치지 않음.
+ */
+:root {
+  --font-size-12: 12px;
+  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-16: 16px;
+  --font-size-18: 18px;
+  --font-size-20: 20px;
+  --font-size-24: 24px;
+  --font-size-28: 28px;
+  --font-size-32: 32px;
+
+  --text-heading-xl: var(--font-size-32);
+  --text-heading-lg: var(--font-size-28);
+  --text-heading-md: var(--font-size-24);
+  --text-heading-sm: var(--font-size-20);
+  --text-heading-xs: var(--font-size-18);
+  --text-body-lg: var(--font-size-16);
+  --text-body-md: var(--font-size-14);
+  --text-body-sm: var(--font-size-13);
+  --text-caption: var(--font-size-12);
+
+  /* 입력 필드(Input·Textarea·Select·Combobox·DatePicker) 글자 크기·줄 높이 */
+  --text-input: var(--text-body-md);
+  --text-input-leading: 20px;
+  /* 촘촘한 입력(size xs·sm)의 글자 크기 — 줄 높이는 지정하지 않는다 */
+  --text-input-dense: var(--text-body-sm);
+
+  /* 필드 레이블(Label·FormLabel) 글자 크기·줄 높이 — 앱이 자기 밀도에 맞게 덮어쓸 수 있다 */
+  --text-label: var(--text-body-md);
+  --text-label-leading: 1;
+}
+
+/* iOS Safari 는 16px 미만 입력 필드에 포커스가 가면 화면을 확대하므로 터치 기기는 16px 로 키움.
+   maximum-scale 로 막으면 Android 에서 핀치 줌까지 막혀 접근성(WCAG 1.4.4) 위반 */
+@media (pointer: coarse) {
+  :root {
+    --text-input: var(--text-body-lg);
+    --text-input-leading: 22px;
+    --text-input-dense: var(--text-body-lg);
+  }
+}

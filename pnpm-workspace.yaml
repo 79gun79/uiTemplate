@@ -1,0 +1,9 @@
+packages:
+  - '.'
+
+allowBuilds:
+  esbuild: true
+
+overrides:
+  '@radix-ui/react-dismissable-layer': 1.1.17
+  '@radix-ui/react-focus-scope': ^1.1.13
